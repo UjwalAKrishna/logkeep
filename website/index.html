@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>logkeep: Docker logs that survive redeploys</title>
+  <meta name="description" content="logkeep is one container that keeps the logs of every Docker Compose service across redeploys, with search, live tail, deploy markers and new-error alerts.">
+  <link rel="canonical" href="https://logkeep.pages.dev/">
+  <meta name="theme-color" content="#070a11" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3f6fb" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="logkeep">
+  <meta property="og:title" content="logkeep: Docker logs that survive redeploys">
+  <meta property="og:description" content="One container keeps the logs of every service on the host, searchable, with each deploy, restart and OOM kill marked in between.">
+  <meta property="og:url" content="https://logkeep.pages.dev/">
+  <meta property="og:image" content="https://logkeep.pages.dev/og-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Output of logkeep logs with a deploy marker between lines of the old and the new container">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="logkeep: Docker logs that survive redeploys">
+  <meta name="twitter:description" content="One container keeps the logs of every service on the host, searchable, with each deploy, restart and OOM kill marked in between.">
+  <meta name="twitter:image" content="https://logkeep.pages.dev/og-preview.png">
+  <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+  <link rel="stylesheet" href="terminal-player.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "logkeep",
+    "description": "logkeep is one container that keeps the logs of every Docker Compose service across redeploys, with search, live tail, deploy markers and new-error alerts.",
+    "url": "https://logkeep.pages.dev/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS, Windows",
+    "softwareRequirements": "Docker",
+    "softwareVersion": "1.0.0",
+    "license": "https://opensource.org/license/mit",
+    "sameAs": "https://github.com/UjwalAKrishna/logkeep",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+  <div class="backdrop" aria-hidden="true"><div class="grid-field"></div><div class="glow glow-a"></div><div class="glow glow-b"></div></div>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./"><img src="logo.svg?v=1" alt="logkeep" width="165" height="32"></a>
+      <nav aria-label="Main">
+        <ul>
+          <li class="wide-only"><a href="#why">Why</a></li>
+          <li class="wide-only"><a href="#features">Features</a></li>
+          <li class="wide-only"><a href="#terminal-title">Terminal</a></li>
+          <li><a href="#install">Install</a></li>
+          <li class="wide-only"><a href="#faq">FAQ</a></li>
+          <li><a class="nav-gh" href="https://github.com/UjwalAKrishna/logkeep">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">logkeep 1.0.0: log history for Docker</p>
+        <h1 id="hero-title">Docker logs that <span class="grad">survive redeploys.</span></h1>
+        <p class="lead">One container keeps the logs of every service on the host, searchable, with each deploy, restart, OOM kill and exit marked in between.</p>
+        <div class="pill">
+          <div class="snippet">
+            <pre tabindex="0"><code id="hero-install">docker run -d --name logkeep -p 127.0.0.1:8377:8377 -v /var/run/docker.sock:/var/run/docker.sock:ro -v logkeep:/data ghcr.io/ujwalakrishna/logkeep:1</code></pre>
+            <button type="button" class="copy" data-copy="hero-install" aria-label="Copy install command" hidden>Copy</button>
+          </div>
+        </div>
+        <p class="actions">
+          <a class="button primary" href="#install">Install logkeep</a>
+          <a class="button" href="#demo">Watch the demo</a>
+        </p>
+        <p class="note">Then open localhost:8377. No configuration, no account. MIT licence.</p>
+      </div>
+      <div class="hero-visual">
+        <div class="shot"><img src="ui.webp?v=1" width="1440" height="740" alt="The logkeep web UI: a timeline of log volume with a deploy marker, and the log of shop/web continuing across the deploy into a TypeError"></div>
+      </div>
+    </section>
+
+    <section class="wrap problem" aria-labelledby="problem-title" data-reveal>
+      <h2 id="problem-title">The logs you need are the ones the deploy just deleted</h2>
+      <p><code>docker logs</code> belongs to a container. When <code>docker compose up</code> replaces the container, its logs go with it, right when you want to compare before and after. logkeep stores lines under the Compose project and service name, which stay the same.</p>
+    </section>
+
+    <section id="why" class="wrap" aria-labelledby="why-title">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">One redeploy, seen twice</p>
+        <h2 id="why-title">The container goes. <span class="grad">The history stays.</span></h2>
+      </div>
+      <div class="lanes card" data-reel>
+        <div class="lane-docker">
+          <p class="lane-head"><strong>docker logs shop-web-1</strong><span>starts over with every new container</span></p>
+          <div class="track"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><g class="old"><rect class="bar" x="12" y="89" width="14" height="29" rx="3"/><rect class="bar" x="32" y="95" width="14" height="23" rx="3"/><rect class="bar" x="52" y="82" width="14" height="36" rx="3"/><rect class="bar" x="72" y="93" width="14" height="25" rx="3"/><rect class="bar" x="92" y="97" width="14" height="21" rx="3"/><rect class="bar" x="112" y="82" width="14" height="36" rx="3"/><rect class="bar" x="132" y="58" width="14" height="60" rx="3"/><rect class="bar" x="152" y="63" width="14" height="55" rx="3"/><rect class="bar" x="172" y="65" width="14" height="53" rx="3"/><rect class="bar" x="192" y="90" width="14" height="28" rx="3"/><rect class="bar" x="212" y="75" width="14" height="43" rx="3"/><rect class="bar" x="232" y="87" width="14" height="31" rx="3"/><rect class="bar" x="252" y="92" width="14" height="26" rx="3"/><rect class="bar" x="272" y="95" width="14" height="23" rx="3"/><rect class="bar" x="292" y="90" width="14" height="28" rx="3"/><rect class="bar" x="312" y="57" width="14" height="61" rx="3"/><rect class="bar" x="332" y="62" width="14" height="56" rx="3"/><rect class="bar" x="352" y="63" width="14" height="55" rx="3"/><rect class="bar" x="372" y="63" width="14" height="55" rx="3"/><rect class="bar" x="392" y="91" width="14" height="27" rx="3"/><rect class="bar" x="412" y="86" width="14" height="32" rx="3"/><rect class="bar" x="432" y="71" width="14" height="47" rx="3"/><rect class="bar" x="452" y="66" width="14" height="52" rx="3"/><rect class="bar" x="472" y="61" width="14" height="57" rx="3"/></g><g><rect class="bar" x="512" y="60" width="14" height="58" rx="3"/><rect class="bar" x="532" y="96" width="14" height="22" rx="3"/><rect class="bar" x="552" y="72" width="14" height="46" rx="3"/><rect class="bad" x="572" y="102" width="14" height="16" rx="3"/><rect class="bar" x="572" y="51" width="14" height="49" rx="3"/><rect class="bad" x="592" y="102" width="14" height="16" rx="3"/><rect class="bar" x="592" y="59" width="14" height="41" rx="3"/><rect class="bar" x="612" y="92" width="14" height="26" rx="3"/><rect class="bar" x="632" y="78" width="14" height="40" rx="3"/><rect class="bad" x="652" y="102" width="14" height="16" rx="3"/><rect class="bar" x="652" y="78" width="14" height="22" rx="3"/><rect class="bar" x="672" y="57" width="14" height="61" rx="3"/><rect class="bar" x="692" y="60" width="14" height="58" rx="3"/><rect class="bar" x="712" y="75" width="14" height="43" rx="3"/><rect class="bar" x="732" y="86" width="14" height="32" rx="3"/><rect class="bar" x="752" y="58" width="14" height="60" rx="3"/><rect class="bar" x="772" y="74" width="14" height="44" rx="3"/><rect class="bar" x="792" y="59" width="14" height="59" rx="3"/><rect class="bar" x="812" y="61" width="14" height="57" rx="3"/><rect class="bar" x="832" y="77" width="14" height="41" rx="3"/><rect class="bar" x="852" y="81" width="14" height="37" rx="3"/><rect class="bar" x="872" y="72" width="14" height="46" rx="3"/><rect class="bar" x="892" y="80" width="14" height="38" rx="3"/><rect class="bar" x="912" y="93" width="14" height="25" rx="3"/><rect class="bar" x="932" y="86" width="14" height="32" rx="3"/><rect class="bar" x="952" y="63" width="14" height="55" rx="3"/><rect class="bar" x="972" y="98" width="14" height="20" rx="3"/></g></svg><span class="gone">deleted with the container</span><i class="cover" aria-hidden="true"></i></div>
+        </div>
+        <div class="lane-keep">
+          <p class="lane-head"><strong>logkeep: shop/web</strong><span>one log for the service</span></p>
+          <div class="track"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><g class="old"><rect class="bar" x="12" y="89" width="14" height="29" rx="3"/><rect class="bar" x="32" y="95" width="14" height="23" rx="3"/><rect class="bar" x="52" y="82" width="14" height="36" rx="3"/><rect class="bar" x="72" y="93" width="14" height="25" rx="3"/><rect class="bar" x="92" y="97" width="14" height="21" rx="3"/><rect class="bar" x="112" y="82" width="14" height="36" rx="3"/><rect class="bar" x="132" y="58" width="14" height="60" rx="3"/><rect class="bar" x="152" y="63" width="14" height="55" rx="3"/><rect class="bar" x="172" y="65" width="14" height="53" rx="3"/><rect class="bar" x="192" y="90" width="14" height="28" rx="3"/><rect class="bar" x="212" y="75" width="14" height="43" rx="3"/><rect class="bar" x="232" y="87" width="14" height="31" rx="3"/><rect class="bar" x="252" y="92" width="14" height="26" rx="3"/><rect class="bar" x="272" y="95" width="14" height="23" rx="3"/><rect class="bar" x="292" y="90" width="14" height="28" rx="3"/><rect class="bar" x="312" y="57" width="14" height="61" rx="3"/><rect class="bar" x="332" y="62" width="14" height="56" rx="3"/><rect class="bar" x="352" y="63" width="14" height="55" rx="3"/><rect class="bar" x="372" y="63" width="14" height="55" rx="3"/><rect class="bar" x="392" y="91" width="14" height="27" rx="3"/><rect class="bar" x="412" y="86" width="14" height="32" rx="3"/><rect class="bar" x="432" y="71" width="14" height="47" rx="3"/><rect class="bar" x="452" y="66" width="14" height="52" rx="3"/><rect class="bar" x="472" y="61" width="14" height="57" rx="3"/></g><g><rect class="bar" x="512" y="60" width="14" height="58" rx="3"/><rect class="bar" x="532" y="96" width="14" height="22" rx="3"/><rect class="bar" x="552" y="72" width="14" height="46" rx="3"/><rect class="bad" x="572" y="102" width="14" height="16" rx="3"/><rect class="bar" x="572" y="51" width="14" height="49" rx="3"/><rect class="bad" x="592" y="102" width="14" height="16" rx="3"/><rect class="bar" x="592" y="59" width="14" height="41" rx="3"/><rect class="bar" x="612" y="92" width="14" height="26" rx="3"/><rect class="bar" x="632" y="78" width="14" height="40" rx="3"/><rect class="bad" x="652" y="102" width="14" height="16" rx="3"/><rect class="bar" x="652" y="78" width="14" height="22" rx="3"/><rect class="bar" x="672" y="57" width="14" height="61" rx="3"/><rect class="bar" x="692" y="60" width="14" height="58" rx="3"/><rect class="bar" x="712" y="75" width="14" height="43" rx="3"/><rect class="bar" x="732" y="86" width="14" height="32" rx="3"/><rect class="bar" x="752" y="58" width="14" height="60" rx="3"/><rect class="bar" x="772" y="74" width="14" height="44" rx="3"/><rect class="bar" x="792" y="59" width="14" height="59" rx="3"/><rect class="bar" x="812" y="61" width="14" height="57" rx="3"/><rect class="bar" x="832" y="77" width="14" height="41" rx="3"/><rect class="bar" x="852" y="81" width="14" height="37" rx="3"/><rect class="bar" x="872" y="72" width="14" height="46" rx="3"/><rect class="bar" x="892" y="80" width="14" height="38" rx="3"/><rect class="bar" x="912" y="93" width="14" height="25" rx="3"/><rect class="bar" x="932" y="86" width="14" height="32" rx="3"/><rect class="bar" x="952" y="63" width="14" height="55" rx="3"/><rect class="bar" x="972" y="98" width="14" height="20" rx="3"/></g></svg><i class="cover" aria-hidden="true"></i><div class="deploy"><span>deploy 1.4.1 &rarr; 1.5.0</span></div></div>
+        </div>
+        <ol class="captions">
+          <li class="cap-1">A container writes its log. Both show the same lines.</li>
+          <li class="cap-2">A deploy replaces the container. Docker removes the old log; logkeep keeps it and marks the moment.</li>
+          <li class="cap-3">Errors appear after the deploy, and the lines from before are still there to compare with.</li>
+        </ol>
+        <button type="button" class="reel-toggle" hidden>Pause animation</button>
+      </div>
+    </section>
+
+    <section id="features" class="wrap" aria-labelledby="features-title">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Features</p>
+        <h2 id="features-title">What you get from one container</h2>
+      </div>
+      <ul class="bento" data-reveal="stagger">
+        <li class="card span-4">
+          <svg class="icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h9M3 12h18M3 17h9"/><path d="M16 4v16"/></svg>
+          <h3>Deploys, restarts, OOM kills and exits in the log</h3>
+          <p>Markers sit between the lines and on the timeline. A deploy names the old and the new image, an exit its code.</p>
+          <pre class="mini" tabindex="0"><code>INFO  SIGTERM received, closing server
+<span class="dep">--- deploy shop-web-1: shop/web:1.4.1 -&gt; shop/web:1.5.0 ---</span>
+INFO  listening on :3000</code></pre>
+        </li>
+        <li class="card span-2">
+          <svg class="icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a5 5 0 0 1 5 5c0 5 2 6 2 6H5s2-1 2-6a5 5 0 0 1 5-5zM10 19a2 2 0 0 0 4 0"/></svg>
+          <h3>One alert per new error</h3>
+          <p>A webhook or ntfy message the first time a service logs an error it has never logged before. Numbers, ids and times do not make it a new one.</p>
+        </li>
+        <li class="card span-2">
+          <svg class="icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></svg>
+          <h3>Search everything</h3>
+          <p>Words, exact text and exclusions over all services. Select a result to see the lines around it.</p>
+          <p class="mini-diff" aria-hidden="true"><span class="chg">timeout</span><span class="add">"exact text"</span><span class="del">-healthcheck</span></p>
+        </li>
+        <li class="card span-2">
+          <svg class="icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/></svg>
+          <h3>A hard cap on disk use</h3>
+          <p>Compressed, in one SQLite file. The oldest lines go at 2 GB or 30 days. Both limits are yours to set.</p>
+        </li>
+        <li class="card span-2">
+          <svg class="icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.500"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg>
+          <h3>Live tail</h3>
+          <p>New lines appear as they are written, also while a search or the errors filter is active.</p>
+        </li>
+        <li class="card span-3">
+          <svg class="icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5M12 8v4l3 2"/></svg>
+          <h3>Starts with what Docker still has</h3>
+          <p>Existing logs are imported at the first start. After a restart of logkeep, the lines written in between are read without duplicates.</p>
+        </li>
+        <li class="card span-3">
+          <svg class="icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <h3>Reads, never controls</h3>
+          <p>Only <code>GET</code> requests go to the Docker API. The UI loads nothing from other servers, and there is no telemetry.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="how-title">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Three steps</h2>
+      </div>
+      <ol class="steps" data-reveal="stagger">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <h3>Follow</h3>
+          <p>logkeep lists all containers through the Docker socket, reads their logs and listens for start, exit and out-of-memory events.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <h3>File by service</h3>
+          <p>Lines are stored under Compose project and service, or the container name without Compose. A new container continues the same log.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <h3>Look back</h3>
+          <p>Open the UI, or use the same data in the terminal and over a small HTTP API.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="wrap" aria-labelledby="terminal-title">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Terminal</p>
+        <h2 id="terminal-title">The same log on the command line</h2>
+        <p>Run these with <code>docker exec logkeep</code> in front. Every reading command takes <code>--json</code>.</p>
+      </div>
+      <div id="terminal">
+        <noscript>The terminal replay needs JavaScript. The commands are listed below.</noscript>
+      </div>
+      <div class="table-scroll card" tabindex="0" role="region" aria-label="Command reference" data-reveal>
+        <table>
+          <thead>
+            <tr><th scope="col">Command</th><th scope="col">What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>logs SERVICE [-n 100] [--since T] [--until T] [-f]</code></td><td>Lines and markers of a service.</td></tr>
+            <tr><td><code>search QUERY [--service S] [--since T] [--until T]</code></td><td>Search all services or one.</td></tr>
+            <tr><td><code>events [--service S]</code></td><td>Deploys, restarts, OOM kills and exits.</td></tr>
+            <tr><td><code>errors [--service S]</code></td><td>Distinct errors with first and last time and count.</td></tr>
+            <tr><td><code>services</code></td><td>Stored services, their state and last line.</td></tr>
+            <tr><td><code>test-alert</code></td><td>Send a test message to the configured webhook and ntfy topic.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="install" class="wrap" aria-labelledby="install-title">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Install</p>
+        <h2 id="install-title">Pick how you run it</h2>
+      </div>
+      <div class="tabs card" data-tabs data-reveal>
+        <div class="panel" id="p-docker" data-label="Docker">
+          <h3>Docker</h3>
+          <p>Open http://localhost:8377 afterwards. The UI has no login, so the port is published on this machine only.</p>
+          <div class="snippet">
+            <pre tabindex="0"><code id="s-docker">docker run -d --name logkeep \
+  -p 127.0.0.1:8377:8377 \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -v logkeep:/data \
+  ghcr.io/ujwalakrishna/logkeep:1</code></pre>
+            <button type="button" class="copy" data-copy="s-docker" aria-label="Copy Docker command" hidden>Copy</button>
+          </div>
+        </div>
+        <div class="panel" id="p-compose" data-label="Compose">
+          <h3>Docker Compose</h3>
+          <p>Save as <code>compose.yml</code> and run <code>docker compose up -d</code>. The container runs read-only and without capabilities.</p>
+          <div class="snippet">
+            <pre tabindex="0"><code id="s-compose"># docker compose up -d, then open http://localhost:8377
+services:
+  logkeep:
+    image: ghcr.io/ujwalakrishna/logkeep:1
+    restart: unless-stopped
+    ports:
+      # The UI has no login. Keep it on this machine, or put a proxy with authentication in front.
+      - "127.0.0.1:8377:8377"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - logkeep-data:/data
+    environment:
+      # Both optional: tell someone the first time an error appears.
+      LOGKEEP_WEBHOOK_URL: ${LOGKEEP_WEBHOOK_URL:-}
+      LOGKEEP_NTFY_URL: ${LOGKEEP_NTFY_URL:-}
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  logkeep-data:</code></pre>
+            <button type="button" class="copy" data-copy="s-compose" aria-label="Copy Compose file" hidden>Copy</button>
+          </div>
+        </div>
+        <div class="panel" id="p-alerts" data-label="With alerts">
+          <h3>With alerts</h3>
+          <p>Set a webhook, an ntfy topic or both. The second command sends a test message.</p>
+          <div class="snippet">
+            <pre tabindex="0"><code id="s-alerts">docker run -d --name logkeep \
+  -p 127.0.0.1:8377:8377 \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -v logkeep:/data \
+  -e LOGKEEP_NTFY_URL=https://ntfy.sh/my-topic \
+  ghcr.io/ujwalakrishna/logkeep:1
+docker exec logkeep logkeep test-alert</code></pre>
+            <button type="button" class="copy" data-copy="s-alerts" aria-label="Copy Docker command with alerts" hidden>Copy</button>
+          </div>
+        </div>
+        <div class="panel" id="p-uvx" data-label="uvx">
+          <h3>uvx</h3>
+          <p>Without a container: Python 3.10 or newer on Linux or macOS, and access to the Docker socket.</p>
+          <div class="snippet">
+            <pre tabindex="0"><code id="s-uvx">uvx logkeep</code></pre>
+            <button type="button" class="copy" data-copy="s-uvx" aria-label="Copy uvx command" hidden>Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="wrap" aria-labelledby="demo-title">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Demo</p>
+        <h2 id="demo-title">Watch a deploy go wrong</h2>
+        <p>The real UI, fed by a scripted Docker API with sample services. No sound.</p>
+      </div>
+      <div class="screen" data-reveal>
+        <video controls muted playsinline preload="metadata" poster="poster.jpg?v=1" width="1920" height="1080" aria-label="logkeep demo: a service is redeployed, its history continues, a new error appears and is found by search. No sound.">
+          <source src="demo.mp4?v=1" type="video/mp4">
+          <a href="demo.mp4?v=1">Download the demo video</a>
+        </video>
+      </div>
+    </section>
+
+    <section id="faq" class="wrap narrow" aria-labelledby="faq-title">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">What it is, and is not</h2>
+      </div>
+      <div class="faq" data-reveal="stagger">
+        <details>
+          <summary>Can it bring back logs that are already gone?</summary>
+          <p>No. History starts with what Docker still has when logkeep first runs. From then on it stays.</p>
+        </details>
+        <details>
+          <summary>Is it safe to give it the Docker socket?</summary>
+          <p>Access to the socket is equivalent to root on the host, and <code>:ro</code> does not limit which API calls can be made. logkeep sends only <code>GET</code> requests. To enforce that, put a filtering socket proxy in between and set <code>DOCKER_HOST=tcp://proxy:2375</code>.</p>
+        </details>
+        <details>
+          <summary>Can I open the UI from another machine?</summary>
+          <p>Use an SSH tunnel: <code>ssh -L 8377:localhost:8377 your-server</code>. There is no login, so for permanent access put a reverse proxy with authentication in front and name its host in <code>LOGKEEP_ALLOWED_HOSTS</code>.</p>
+        </details>
+        <details>
+          <summary>What happens when the disk cap is reached?</summary>
+          <p>The oldest lines are deleted first, over all services together. A very noisy service therefore shortens the history of the others. Leave it out with the label <code>logkeep.ignore=true</code> if you do not need it.</p>
+        </details>
+        <details>
+          <summary>What if logkeep itself is down?</summary>
+          <p>When it starts again it reads the lines written in the meantime. Lines of containers that were removed while it was down are lost.</p>
+        </details>
+        <details>
+          <summary>Does it do metrics, Kubernetes or several hosts?</summary>
+          <p>No. It keeps logs of one Docker host. It also cannot collect from logging drivers that Docker cannot read back, such as <code>none</code>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap cta" aria-labelledby="cta-title" data-reveal>
+      <div class="card cta-card">
+        <h2 id="cta-title">Keep the log <span class="grad">of the next deploy</span></h2>
+        <p>Start it before you ship. If logkeep is useful, a star on GitHub helps other people find it.</p>
+        <p class="actions">
+          <a class="button primary" href="#install">Install logkeep</a>
+          <a class="button" href="https://github.com/UjwalAKrishna/logkeep">Star on GitHub</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>logkeep is released under the <a href="https://github.com/UjwalAKrishna/logkeep/blob/main/LICENSE">MIT licence</a>.</p>
+    <ul>
+      <li><a href="https://github.com/UjwalAKrishna/logkeep">GitHub</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/logkeep/pkgs/container/logkeep">Container image</a></li>
+      <li><a href="https://pypi.org/project/logkeep/">PyPI</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/logkeep#readme">Documentation</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/logkeep/issues">Issues</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/logkeep/releases">Releases</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/logkeep/blob/main/SECURITY.md">Security</a></li>
+    </ul>
+  </footer>
+  <p id="copy-status" class="offscreen" role="status"></p>
+</body>
+</html>
