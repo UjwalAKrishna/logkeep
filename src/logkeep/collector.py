@@ -211,6 +211,9 @@ class Collector:
                         self._handle(event)
                 finally:
                     self._done(stream)
+        else:
+            # The next start replays from here, also when no event arrives until then.
+            self._store.set_meta("last_event", str(now * SECOND))
         with self._client.events(since=now * SECOND) as stream:
             self._open(stream)
             try:

@@ -147,6 +147,18 @@ def test_logkeep_restart_neither_loses_nor_repeats(docker: FakeDocker, launch: L
     assert again.kinds("shop/web") == ["start", "exit", "restart"]
 
 
+def test_events_after_a_session_without_any(docker: FakeDocker, launch: Launch) -> None:
+    web = docker.run("web", at=time.time_ns() - 60 * MINUTE)
+    app = launch()
+    wait_for(lambda: app.collector.status == "connected")
+    app.stop()
+    docker.die(web, 1)
+    docker.start(web)
+    again = launch()
+    wait_for(lambda: again.collector.status == "connected")
+    assert again.kinds("web") == ["start", "exit", "restart"]
+
+
 def test_markers_are_inferred_when_the_daemon_forgot_the_events(
     docker: FakeDocker, launch: Launch
 ) -> None:
@@ -217,6 +229,7 @@ def test_ignored_containers(docker: FakeDocker, launch: Launch) -> None:
 
 def test_only_get_requests_are_sent(docker: FakeDocker, launch: Launch) -> None:
     app = launch()
+    wait_for(lambda: app.collector.status == "connected")
     web = docker.run("web")
     docker.log(web, "x")
     docker.die(web)
