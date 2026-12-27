@@ -1,0 +1,79 @@
+name: Bug report
+description: Report a problem with logkeep
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Please remove any secrets or personal data from log lines before pasting them.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: A clear description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands you ran, in order.
+      placeholder: |
+        1. docker compose up -d
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include the full output or traceback.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: For example, Windows 11, macOS 15.2, Ubuntu 24.04.
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Output of `python --version`, or "image" when you use the Docker image.
+      placeholder: "3.12.4"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: logkeep version
+      description: Output of `logkeep --version`.
+  - type: input
+    id: docker
+    attributes:
+      label: Docker version and logging driver
+      description: Output of `docker version --format '{{.Server.Version}}'` and `docker info --format '{{.LoggingDriver}}'`.
+      placeholder: "29.1.0, json-file"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How logkeep was run
+      options:
+        - Docker image
+        - uvx
+        - pipx
+        - pip install
+        - From a source checkout
+        - Other
+    validations:
+      required: true
