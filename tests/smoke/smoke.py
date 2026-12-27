@@ -102,15 +102,11 @@ def main() -> None:
     docker("run", "-d", "--name", "smoke-old", "busybox", "sh", "-c",
            "echo early line; echo ERROR known problem 1; exit 3")  # fmt: skip
     docker("run", "-d", "--name", "smoke-receiver", *python, RECEIVER)
-    receiver = docker(
-        "inspect",
-        "-f",
-        "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}",
-        "smoke-receiver",
-    ).strip()
     docker("wait", "smoke-old")
 
-    docker(*COMPOSE, "up", "-d", "--no-build", LOGKEEP_WEBHOOK_URL=f"http://{receiver}/hook")
+    docker(*COMPOSE, "up", "-d", "--no-build", LOGKEEP_WEBHOOK_URL="http://smoke-receiver/hook")
+    # Docker does not route between bridge networks, so the receiver joins the one of logkeep.
+    docker("network", "connect", "logkeep-smoke_default", "smoke-receiver")
     wait("logkeep connects", lambda: get("status")["docker"] == "connected")
     wait("backfill", lambda: texts("smoke-old") == ["early line", "ERROR known problem 1"])
     wait("start and exit are inferred", lambda: kinds("smoke-old") == ["start", "exit"])
