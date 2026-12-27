@@ -57,7 +57,8 @@ def stored(docker: FakeDocker, tmp_path: Path) -> Path:
     finally:
         if process.poll() is None:
             process.kill()
-            process.wait()
+            _, errors = process.communicate()
+            print(errors.decode())
     return data
 
 

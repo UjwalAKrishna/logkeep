@@ -6,6 +6,7 @@ import ipaddress
 import json
 import re
 import socket
+import socketserver
 import threading
 import time
 import urllib.parse
@@ -104,6 +105,13 @@ class Server(ThreadingHTTPServer):
         if ":" in address[0]:
             self.address_family = socket.AF_INET6
         super().__init__(address, Handler)
+
+    def server_bind(self) -> None:
+        # HTTPServer looks up the host's full name here, which can block for many seconds and
+        # whose result is not used.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name = str(self.server_address[0])
+        self.server_port = self.server_address[1]
 
     def shutdown(self) -> None:
         self.app.stopping.set()

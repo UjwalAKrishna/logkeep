@@ -193,6 +193,9 @@ class FakeDocker:
 class _TcpServer(ThreadingHTTPServer):
     daemon_threads = True
 
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)  # without a slow name lookup
+
     def handle_error(self, request: Any, client_address: Any) -> None:
         pass
 
