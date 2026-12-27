@@ -11,7 +11,7 @@ from collections.abc import Callable
 from typing import Any
 
 from logkeep import errors
-from logkeep.alerts import Alert, Notifier
+from logkeep.alerts import NEW_ERROR, Alert, Notifier
 from logkeep.docker import (
     MULTIPLEXED_STREAM,
     RAW_STREAM,
@@ -511,7 +511,8 @@ class Collector:
                 delay = min(delay * 2, RECONNECT_MAX)
         self._hub.publish(written.lines)
         for line in written.new_errors:
-            if line.ts >= self._created:
+            # A receiver on this host may log the alerts it gets. Alerting on those would never end.
+            if line.ts >= self._created and NEW_ERROR not in line.text:
                 self._notifier.send(
                     Alert(
                         "new_error",

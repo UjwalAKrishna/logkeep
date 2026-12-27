@@ -250,6 +250,18 @@ def test_new_error_alerts(docker: FakeDocker, launch: Launch, receiver: Receiver
     assert text == b"ValueError: bad id 17"
 
 
+def test_logged_alerts_do_not_alert(docker: FakeDocker, launch: Launch, receiver: Receiver) -> None:
+    hook = docker.run("hook")
+    app = launch(Target(webhook=receiver.url))
+    docker.log(hook, "ERROR boom")
+    wait_for(lambda: len(receiver.received) == 1)
+    docker.log(hook, "ERROR got " + receiver.received[0][2].decode())
+    docker.log(hook, "ERROR another problem")
+    wait_for(lambda: len(receiver.received) == 2)
+    assert json.loads(receiver.received[1][2])["message"] == "ERROR another problem"
+    assert len(app.texts("hook")) == 3, "the line itself is stored"
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="Python on Windows has no Unix sockets")
 def test_unix_socket(tmp_path: Path) -> None:
     fake = FakeDocker("/tmp/logkeep-test.sock")

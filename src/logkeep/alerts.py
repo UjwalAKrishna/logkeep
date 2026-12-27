@@ -21,6 +21,7 @@ RETRY_DELAY = 2.0
 TIMEOUT = 10
 RATE_LIMIT = 10
 RATE_WINDOW = 300.0
+NEW_ERROR = "New error in "
 
 
 @dataclass(frozen=True)
@@ -36,7 +37,7 @@ class Alert:
     @property
     def title(self) -> str:
         if self.kind == "new_error":
-            return f"New error in {self.service}"
+            return NEW_ERROR + self.service
         if self.kind == "suppressed":
             return f"{self.count} more new errors"
         return "logkeep test alert"
