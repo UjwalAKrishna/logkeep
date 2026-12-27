@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 64" width="330" height="64" role="img" aria-label="logkeep">
+  <title>logkeep</title>
+  <!-- Mid-tones, so the mark reads on both dark and light backgrounds. -->
+  <g fill="none" stroke="#5b86ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Log lines that run on past the deploy mark -->
+    <path d="M8 16h22M8 32h46M8 48h22"/>
+    <path d="M44 10v44" stroke="#e2764b"/>
+    <!-- l o g k e e p -->
+    <path d="M80 12V50"/>
+    <circle cx="106" cy="37.5" r="12.5"/>
+    <circle cx="146" cy="36" r="11.5"/>
+    <path d="M157.5 25V47a11.5 11.5 0 0 1-21.5 5.5"/>
+    <path d="M176 12V50M193 25L176 41M182 36L194 50"/>
+    <path d="M207 37.5H232A12.5 12.5 0 1 0 228.5 46"/>
+    <path d="M246 37.5H271A12.5 12.5 0 1 0 267.5 46"/>
+    <circle cx="299" cy="37.5" r="12.5"/>
+    <path d="M286.5 26V60"/>
+  </g>
+</svg>
