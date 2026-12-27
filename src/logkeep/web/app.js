@@ -423,13 +423,20 @@ function rangeStart() {
   return new Date(Date.now() - RANGES[state.range].ms).toISOString();
 }
 
+/** Empty the view. The old cursors must go too, or scrolling would load pages of the old view. */
+function reset() {
+  stopTail();
+  state.seen.clear();
+  state.older = null;
+  state.newer = null;
+  $('lines').replaceChildren();
+}
+
 /** Load the latest page and start following. */
 async function loadLatest() {
   const mine = ++generation;
-  stopTail();
-  state.seen.clear();
+  reset();
   state.focus = null;
-  $('lines').replaceChildren();
   const waiting = startTail(mine);
   await drawTimeline();
   // Search can return an empty page that says where to continue.
@@ -462,10 +469,8 @@ async function jump(time, service = state.service, focus = null) {
   writeHash();
   renderControls();
   const mine = ++generation;
-  stopTail();
-  state.seen.clear();
+  reset();
   state.focus = focus;
-  $('lines').replaceChildren();
   try {
     await drawTimeline();
     const at = cursorAt(time);
@@ -636,7 +641,7 @@ $('live').addEventListener('click', () => {
   else stopTail();
 });
 $('to-end').addEventListener('click', () => {
-  if (state.newer !== null) {
+  if (state.newer !== null || !state.live) {
     setLive(true);
     show();
   } else scroller.scrollTop = scroller.scrollHeight;
