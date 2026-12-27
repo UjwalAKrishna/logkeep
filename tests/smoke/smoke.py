@@ -144,6 +144,7 @@ def main() -> None:
     )
     bodies = [json.loads(line[6:]) for line in alerts.splitlines() if line.startswith("ALERT")]
     messages = sorted(body["message"] for body in bodies)
+    # The receiver logs what it gets, which must not raise further alerts.
     assert messages == ["ERROR order 0 failed", "ValueError: bad id 7"], messages
 
     docker("run", "-d", "-t", "--name", "smoke-tty", "busybox", "sh", "-c",
@@ -151,7 +152,9 @@ def main() -> None:
     wait("a terminal container", lambda: texts("smoke-tty") == ["coloured"])
     found = [line["service"] for line in get("logs", q="web request -2")["lines"]]
     assert set(found) == {"shop/web"}, found
-    cli = docker(*COMPOSE, "exec", "logkeep", "logkeep", "search", '"web 1 request 5"', "--json")
+    cli = docker(
+        *COMPOSE, "exec", "-T", "logkeep", "logkeep", "search", '"web 1 request 5"', "--json"
+    )
     assert json.loads(cli)["service"] == "shop/web"
     print("ok    search over HTTP and in the container", flush=True)
 
