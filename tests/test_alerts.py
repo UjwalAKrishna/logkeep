@@ -37,8 +37,8 @@ def test_permanent_failures_are_not_retried(receiver: Receiver, status: int) -> 
 
 
 def test_unreachable_address(receiver: Receiver) -> None:
-    receiver.server.server_close()
     receiver.server.shutdown()
+    receiver.server.server_close()
     (failure,) = deliver(Target(ntfy=receiver.url), ALERT, no_sleep)
     assert failure.startswith("127.0.0.1: ")
 
