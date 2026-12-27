@@ -1,0 +1,4 @@
+# Cloudflare Pages: npx wrangler pages deploy website --project-name logkeep
+name = "logkeep"
+pages_build_output_dir = "website"
+compatibility_date = "2026-12-01"
