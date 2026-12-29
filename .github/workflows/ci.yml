@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+    # README.md is part of the package and the image build, so it is checked despite the Markdown rule.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "README.md"
+      - "!MARKETING/**"
+      - "!assets/**"
+      - "!website/**"
+  push:
+    branches: [main]
+    # README.md is part of the package and the image build, so it is checked despite the Markdown rule.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "README.md"
+      - "!MARKETING/**"
+      - "!assets/**"
+      - "!website/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+
+  test:
+    name: test (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      # Kept small on purpose: macOS minutes are billed at ten times the Linux rate.
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python-version: "3.13"
+          - os: macos-latest
+            python-version: "3.13"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install build
+      - run: python -m build
+      - run: pipx run twine check dist/*
+      - name: Smoke test the wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+          "$RUNNER_TEMP/venv/bin/logkeep" --version
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t ghcr.io/ujwalakrishna/logkeep:1 .
+      - run: docker run --rm ghcr.io/ujwalakrishna/logkeep:1 --version
+      - name: Run the image against real containers
+        run: python3 tests/smoke/smoke.py

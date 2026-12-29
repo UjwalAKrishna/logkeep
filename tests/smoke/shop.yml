@@ -1,0 +1,8 @@
+# A service that is redeployed by the smoke test with another VERSION.
+name: shop
+services:
+  web:
+    image: logkeep-smoke-web:${VERSION}
+    stop_grace_period: 1s
+    environment:
+      VERSION: ${VERSION}
